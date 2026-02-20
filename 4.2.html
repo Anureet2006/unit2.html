@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Playing Card Collection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+
+        .actions button {
+            width: auto;
+            margin-right: 5px;
+            background-color: #28a745;
+        }
+
+        .delete-btn {
+            background-color: #dc3545 !important;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Playing Card Collection</h1>
+
+<div class="container">
+
+    <h3>Add New Card</h3>
+    <input type="text" id="suit" placeholder="Suit (hearts, spades, etc)">
+    <input type="text" id="value" placeholder="Value (ace, king, etc)">
+    <input type="text" id="collection" placeholder="Collection name">
+    <button onclick="addCard()">Add Card</button>
+
+    <h3>All Cards</h3>
+    <button onclick="getCards()">Refresh Cards</button>
+    <div id="cardList"></div>
+
+</div>
+
+<script>
+const API_URL = "http://localhost:3000/api/cards";
+
+async function getCards() {
+    const response = await fetch(API_URL);
+    const cards = await response.json();
+
+    const cardList = document.getElementById("cardList");
+    cardList.innerHTML = "";
+
+    cards.forEach(card => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+            <strong>ID:</strong> ${card.id}<br>
+            <strong>Suit:</strong> ${card.suit}<br>
+            <strong>Value:</strong> ${card.value}<br>
+            <strong>Collection:</strong> ${card.collection}
+            <div class="actions">
+                <button onclick="updateCard(${card.id})">Update</button>
+                <button class="delete-btn" onclick="deleteCard(${card.id})">Delete</button>
+            </div>
+        `;
+        cardList.appendChild(div);
+    });
+}
+
+async function addCard() {
+    const suit = document.getElementById("suit").value;
+    const value = document.getElementById("value").value;
+    const collection = document.getElementById("collection").value;
+
+    await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suit, value, collection })
+    });
+
+    getCards();
+}
+
+async function updateCard(id) {
+    const suit = prompt("Enter new suit:");
+    const value = prompt("Enter new value:");
+    const collection = prompt("Enter new collection:");
+
+    await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suit, value, collection })
+    });
+
+    getCards();
+}
+
+async function deleteCard(id) {
+    await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+    });
+
+    getCards();
+}
+
+// Load cards on page load
+getCards();
+</script>
+
+</body>
+</html>

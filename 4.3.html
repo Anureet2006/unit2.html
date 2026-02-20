@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ticket Booking System</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .book {
+            background: #007bff;
+            color: white;
+        }
+
+        .refresh {
+            background: #28a745;
+            color: white;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h1>🎟 Ticket Booking</h1>
+
+    <h2>Remaining Seats: <span id="seats">Loading...</span></h2>
+
+    <button class="book" onclick="bookSeat()">Book Ticket</button>
+    <button class="refresh" onclick="getSeats()">Refresh</button>
+
+    <div id="msg" class="message"></div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:3000";
+
+async function getSeats() {
+    try {
+        const res = await fetch(API + "/api/seats");
+
+        if (!res.ok) throw new Error("Server not responding");
+
+        const data = await res.json();
+        document.getElementById("seats").innerText = data.remainingSeats;
+
+    } catch (err) {
+        document.getElementById("msg").innerHTML =
+            "<span class='error'>Cannot connect to server. Is backend running?</span>";
+    }
+}
+
+async function bookSeat() {
+    const msgDiv = document.getElementById("msg");
+
+    try {
+        const res = await fetch(API + "/api/book", {
+            method: "POST"
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            msgDiv.innerHTML = "<span class='error'>" + data.message + "</span>";
+        } else {
+            msgDiv.innerHTML =
+                "<span class='success'>Booking Successful! ID: " + data.bookingId + "</span>";
+        }
+
+        getSeats();
+
+    } catch (err) {
+        msgDiv.innerHTML =
+            "<span class='error'>Server Error. Check if Node + Redis are running.</span>";
+    }
+}
+
+getSeats();
+</script>
+
+</body>
+</html>
